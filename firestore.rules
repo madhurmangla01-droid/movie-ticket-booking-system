@@ -1,0 +1,307 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'richamangla70@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'theme', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'city', 'bio', 'role', 'theme', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 60))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 300))
+        && data.role is string && data.role in ['user', 'admin']
+        && data.theme is string && data.theme in ['dark', 'light', 'system']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['uid', 'emailReminders', 'marketingEmails', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'phone', 'emailReminders', 'marketingEmails', 'updatedAt'])
+        && isValidId(data.uid)
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30))
+        && data.emailReminders is bool
+        && data.marketingEmails is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWatchlistItem(data) {
+      return data.keys().hasAll(['uid', 'contentId', 'title', 'type', 'addedAt'])
+        && data.keys().hasOnly(['uid', 'contentId', 'title', 'type', 'addedAt'])
+        && isValidId(data.uid)
+        && isValidId(data.contentId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.type is string && data.type in ['movie', 'series', 'cartoon']
+        && data.addedAt is timestamp;
+    }
+
+    function isValidReminderItem(data) {
+      return data.keys().hasAll(['uid', 'contentId', 'title', 'releaseDate', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'contentId', 'title', 'releaseDate', 'createdAt'])
+        && isValidId(data.uid)
+        && isValidId(data.contentId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.releaseDate is string && data.releaseDate.size() >= 1 && data.releaseDate.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserBooking(data) {
+      return data.keys().hasAll([
+          'bookingId', 'userId', 'screeningId', 'contentId', 'contentTitle',
+          'venueName', 'city', 'screenName', 'showDate', 'showTime',
+          'seatLabels', 'totalAmount', 'paymentMethod', 'bookingStatus',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'bookingId', 'userId', 'screeningId', 'contentId', 'contentTitle',
+          'venueName', 'city', 'screenName', 'showDate', 'showTime',
+          'seatLabels', 'totalAmount', 'paymentMethod', 'bookingStatus',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.bookingId)
+        && isValidId(data.userId)
+        && isValidId(data.screeningId)
+        && isValidId(data.contentId)
+        && data.contentTitle is string && data.contentTitle.size() >= 1 && data.contentTitle.size() <= 140
+        && data.venueName is string && data.venueName.size() >= 1 && data.venueName.size() <= 120
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 60
+        && data.screenName is string && data.screenName.size() >= 1 && data.screenName.size() <= 60
+        && data.showDate is string && data.showDate.size() >= 1 && data.showDate.size() <= 40
+        && data.showTime is string && data.showTime.size() >= 1 && data.showTime.size() <= 30
+        && data.seatLabels is string && data.seatLabels.size() >= 1 && data.seatLabels.size() <= 120
+        && data.totalAmount is number && data.totalAmount >= 0
+        && data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 40
+        && data.bookingStatus is string && data.bookingStatus in ['Pending', 'Confirmed', 'Cancelled', 'Completed', 'Refund Initiated']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'reviewId', 'userId', 'userName', 'contentId', 'rating',
+          'comment', 'hasSpoiler', 'verifiedBooking', 'helpfulCount',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'reviewId', 'userId', 'userName', 'contentId', 'rating',
+          'comment', 'hasSpoiler', 'verifiedBooking', 'helpfulCount',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.reviewId)
+        && isValidId(data.userId)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80
+        && isValidId(data.contentId)
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 3 && data.comment.size() <= 1200
+        && data.hasSpoiler is bool
+        && data.verifiedBooking is bool
+        && data.helpfulCount is int && data.helpfulCount >= 0
+        && data.status is string && data.status in ['approved', 'hidden']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /admins/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().role == 'user'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'city', 'bio', 'theme', 'updatedAt'])
+          )
+        );
+      allow delete: if isOwner(userId) || isAdmin();
+
+      match /private/{docId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivate(incoming())
+          && incoming().uid == userId
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivate(incoming())
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'emailReminders', 'marketingEmails', 'updatedAt']);
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      match /watchlist/{contentId} {
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(contentId)
+          && isOwner(userId)
+          && isValidWatchlistItem(incoming())
+          && incoming().uid == userId
+          && incoming().contentId == contentId
+          && incoming().addedAt == request.time;
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      match /reminders/{contentId} {
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(contentId)
+          && isOwner(userId)
+          && isValidReminderItem(incoming())
+          && incoming().uid == userId
+          && incoming().contentId == contentId
+          && incoming().createdAt == request.time;
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      match /bookings/{bookingId} {
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(bookingId)
+          && isOwner(userId)
+          && isValidUserBooking(incoming())
+          && incoming().userId == userId
+          && incoming().bookingId == bookingId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(bookingId)
+          && isValidUserBooking(incoming())
+          && incoming().userId == existing().userId
+          && incoming().bookingId == existing().bookingId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() || (
+              isOwner(userId)
+              && existing().bookingStatus in ['Pending', 'Confirmed']
+              && incoming().bookingStatus in ['Cancelled', 'Refund Initiated']
+              && incoming().diff(existing()).affectedKeys().hasOnly(['bookingStatus', 'updatedAt'])
+            )
+          );
+        allow delete: if isAdmin();
+      }
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if resource.data.status == 'approved' || (isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin()));
+      allow list: if resource.data.status == 'approved' || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().reviewId == reviewId
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'approved'
+        && incoming().helpfulCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().reviewId == existing().reviewId
+        && incoming().userId == existing().userId
+        && incoming().contentId == existing().contentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            resource.data.userId == request.auth.uid
+            && incoming().status == existing().status
+            && incoming().helpfulCount == existing().helpfulCount
+            && incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'comment', 'hasSpoiler', 'updatedAt'])
+          ) || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['helpfulCount', 'updatedAt'])
+            && incoming().helpfulCount == existing().helpfulCount + 1
+            && existsAfter(/databases/$(database)/documents/reviews/$(reviewId)/helpful/$(request.auth.uid))
+          )
+        );
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      match /helpful/{voterId} {
+        allow get: if isSignedIn();
+        allow create: if isVerified()
+          && isValidId(reviewId)
+          && isValidId(voterId)
+          && voterId == request.auth.uid
+          && exists(/databases/$(database)/documents/reviews/$(reviewId))
+          && incoming().keys().hasAll(['uid', 'createdAt'])
+          && incoming().keys().hasOnly(['uid', 'createdAt'])
+          && incoming().uid == request.auth.uid
+          && incoming().createdAt == request.time;
+        allow delete: if isSignedIn() && voterId == request.auth.uid;
+      }
+    }
+  }
+}

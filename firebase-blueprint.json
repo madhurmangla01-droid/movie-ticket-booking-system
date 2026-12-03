@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe user profile stored under users/{userId}",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "city": { "type": "string", "maxLength": 60 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "theme": { "type": "string", "enum": ["dark", "light", "system"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "theme", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "PII-isolated private user settings and contact information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "emailReminders": { "type": "boolean" },
+        "marketingEmails": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "emailReminders", "marketingEmails", "updatedAt"]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "Saved title in a user watchlist",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "type": { "type": "string", "enum": ["movie", "series", "cartoon"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "contentId", "title", "type", "addedAt"]
+    },
+    "ReminderItem": {
+      "title": "ReminderItem",
+      "description": "Upcoming title release reminder",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "releaseDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "contentId", "title", "releaseDate", "createdAt"]
+    },
+    "UserBooking": {
+      "title": "UserBooking",
+      "description": "Persisted ticket booking receipt synced to user account",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "screeningId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "venueName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "screenName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "showDate": { "type": "string", "maxLength": 40 },
+        "showTime": { "type": "string", "maxLength": 30 },
+        "seatLabels": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "bookingStatus": { "type": "string", "enum": ["Pending", "Confirmed", "Cancelled", "Completed", "Refund Initiated"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "userId", "screeningId", "contentId", "contentTitle", "venueName", "city", "screenName", "showDate", "showTime", "seatLabels", "totalAmount", "paymentMethod", "bookingStatus", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Public audience review for a film, series, or cartoon",
+      "type": "object",
+      "properties": {
+        "reviewId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "contentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "minLength": 3, "maxLength": 1200 },
+        "hasSpoiler": { "type": "boolean" },
+        "verifiedBooking": { "type": "boolean" },
+        "helpfulCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["approved", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reviewId", "userId", "userName", "contentId", "rating", "comment", "hasSpoiler", "verifiedBooking", "helpfulCount", "status", "createdAt", "updatedAt"]
+    },
+    "ReviewHelpfulVote": {
+      "title": "ReviewHelpfulVote",
+      "description": "Subcollection vote record preventing duplicate helpful upvotes",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public-safe user profile documents keyed by Firebase UID"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "PII-isolated private user info (email, phone, notification toggles)"
+    },
+    "/users/{userId}/watchlist/{contentId}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "User watchlist items"
+    },
+    "/users/{userId}/reminders/{contentId}": {
+      "schema": { "$ref": "#/entities/ReminderItem" },
+      "description": "User release reminders"
+    },
+    "/users/{userId}/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/UserBooking" },
+      "description": "User booking history and digital ticket metadata"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Public audience reviews for content titles"
+    },
+    "/reviews/{reviewId}/helpful/{voterId}": {
+      "schema": { "$ref": "#/entities/ReviewHelpfulVote" },
+      "description": "Atomic upvote records per review"
+    }
+  }
+}

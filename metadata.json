@@ -1,0 +1,6 @@
+{
+  "name": "CineVerse",
+  "description": "A cinematic discovery and real-time theatre ticket booking platform for movies, series, and animated features with live seat maps, interactive chat, and AI creative studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
