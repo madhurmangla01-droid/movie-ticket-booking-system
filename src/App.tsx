@@ -10,6 +10,7 @@ import { FeedbackModal } from './components/FeedbackModal';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { NotificationDrawer } from './components/NotificationDrawer';
+import { PageLoadingBar } from './components/PageLoadingBar';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider, useSocket } from './context/SocketContext';
@@ -69,6 +70,7 @@ function AppShell() {
 
   return (
     <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-white dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-200">
+      <PageLoadingBar />
       <ScrollProgressBar />
       <Header
         onOpenNotifications={() => setNotifOpen(true)}

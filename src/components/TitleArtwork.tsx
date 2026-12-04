@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ContentItem } from '../types/cineverse';
 
 interface Props {
@@ -9,8 +9,11 @@ interface Props {
 
 export function TitleArtwork({ item, variant = 'poster', className = '' }: Props) {
   const [imgFailed, setImgFailed] = useState(false);
-  const [imgLoaded, setImgLoaded] = useState(false);
   const src = variant === 'backdrop' ? item.backdropUrl || item.posterUrl : item.posterUrl;
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [src]);
 
   if (src && !imgFailed) {
     return (
@@ -18,13 +21,9 @@ export function TitleArtwork({ item, variant = 'poster', className = '' }: Props
         src={src}
         alt={`${item.title} theatrical poster`}
         referrerPolicy="no-referrer"
-        loading="lazy"
         decoding="async"
-        onLoad={() => setImgLoaded(true)}
         onError={() => setImgFailed(true)}
-        className={`w-full h-full object-cover transition-opacity duration-500 ${
-          imgLoaded ? 'opacity-100' : 'opacity-0'
-        } ${className}`}
+        className={`w-full h-full object-cover ${className}`}
       />
     );
   }
