@@ -3,13 +3,20 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { API_LOADING_EVENT, getActiveRequestsCount } from '../lib/api';
 
+function hasPendingImages(): boolean {
+  if (typeof document === 'undefined') return false;
+  const imgs = Array.from(document.images);
+  return imgs.some((img) => img.loading !== 'lazy' && !img.complete);
+}
+
 export function PageLoadingBar() {
   const { authReady } = useAuth();
   const [docReady, setDocReady] = useState(() =>
     typeof document !== 'undefined' ? document.readyState === 'complete' : true
   );
   const [activeRequests, setActiveRequests] = useState(() => getActiveRequestsCount());
-  const [progress, setProgress] = useState(0);
+  const [imagesPending, setImagesPending] = useState(false);
+  const [progress, setProgress] = useState(12);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -31,7 +38,14 @@ export function PageLoadingBar() {
     return () => window.removeEventListener(API_LOADING_EVENT, onApiChange);
   }, []);
 
-  const isBusy = !docReady || !authReady || activeRequests > 0;
+  useEffect(() => {
+    const checkImages = () => setImagesPending(hasPendingImages());
+    checkImages();
+    const id = setInterval(checkImages, 200);
+    return () => clearInterval(id);
+  }, [activeRequests, docReady]);
+
+  const isBusy = !docReady || !authReady || activeRequests > 0 || imagesPending;
 
   useEffect(() => {
     if (isBusy) {
@@ -39,11 +53,11 @@ export function PageLoadingBar() {
       setProgress((prev) => (prev < 20 ? 25 : prev));
       const interval = setInterval(() => {
         setProgress((prev) => {
-          if (prev >= 92) return prev;
-          const step = prev < 55 ? 10 : prev < 80 ? 4 : 1.5;
-          return Math.min(92, prev + step);
+          if (prev >= 94) return prev;
+          const step = prev < 55 ? 9 : prev < 82 ? 4 : 1.5;
+          return Math.min(94, prev + step);
         });
-      }, 180);
+      }, 150);
       return () => clearInterval(interval);
     }
 
@@ -51,7 +65,7 @@ export function PageLoadingBar() {
     const hideTimer = setTimeout(() => {
       setVisible(false);
       setProgress(0);
-    }, 320);
+    }, 350);
     return () => clearTimeout(hideTimer);
   }, [isBusy]);
 
@@ -65,10 +79,10 @@ export function PageLoadingBar() {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress)}
-        className="fixed top-0 left-0 right-0 h-1 z-[70] bg-zinc-200/40 dark:bg-zinc-900/60 pointer-events-none"
+        className="fixed top-0 left-0 right-0 h-1.5 z-[70] bg-zinc-200/60 dark:bg-zinc-900/80 pointer-events-none overflow-hidden"
       >
         <div
-          className="h-full bg-gradient-to-r from-amber-400 via-amber-500 to-rose-500 transition-[width] duration-200 ease-out shadow-[0_0_12px_rgba(245,158,11,0.85)]"
+          className="h-full bg-gradient-to-r from-amber-400 via-amber-500 to-rose-500 transition-[width] duration-200 ease-out shadow-[0_0_14px_rgba(245,158,11,0.9)]"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -76,10 +90,10 @@ export function PageLoadingBar() {
       {isBusy && (
         <div
           aria-live="polite"
-          className="fixed top-3 left-1/2 -translate-x-1/2 z-[70] pointer-events-none px-3 py-1 rounded-full glass-surface border border-amber-500/35 shadow-lg flex items-center gap-2 text-[11px] font-semibold text-slate-800 dark:text-amber-300"
+          className="fixed top-3.5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none px-3.5 py-1.5 rounded-full glass-surface border border-amber-500/40 shadow-xl flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-amber-300 tabular-nums"
         >
-          <Loader2 className="w-3 h-3 animate-spin text-amber-500" />
-          <span>Loading CineVerse…</span>
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+          <span>Loading CineVerse… {Math.round(progress)}%</span>
         </div>
       )}
     </>

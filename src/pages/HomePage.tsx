@@ -815,14 +815,25 @@ export function HomePage() {
         )}
 
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-            {Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="space-y-3">
-                <div className="aspect-[3/4] rounded-2xl cinema-shimmer border border-slate-200/70 dark:border-zinc-800/70" />
-                <div className="h-3 w-3/4 rounded-full cinema-shimmer" />
-                <div className="h-2.5 w-1/2 rounded-full cinema-shimmer" />
+          <div className="space-y-5">
+            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-amber-600 dark:text-amber-400">
+                <span>Loading movies, showtimes &amp; dashboard…</span>
+                <span>Please wait</span>
               </div>
-            ))}
+              <div className="h-2 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+                <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-rose-500 cinema-shimmer" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+              {Array.from({ length: 10 }).map((_, i) => (
+                <div key={i} className="space-y-3">
+                  <div className="aspect-[3/4] rounded-2xl cinema-shimmer border border-slate-200/70 dark:border-zinc-800/70" />
+                  <div className="h-3 w-3/4 rounded-full cinema-shimmer" />
+                  <div className="h-2.5 w-1/2 rounded-full cinema-shimmer" />
+                </div>
+              ))}
+            </div>
           </div>
         ) : isFiltering ? (
           <section className="space-y-5">
